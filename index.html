@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Financial Reset Command Center</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--soft:#f3f4f6;
+  --accent:#111827;--good:#166534;--warn:#92400e;--bad:#991b1b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:10;padding:16px}
+h1{font-size:22px;margin:0}
+.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-top:12px}
+.tabs button{border:1px solid var(--line);background:var(--soft);padding:9px 12px;border-radius:999px;white-space:nowrap}
+.tabs button.active{background:var(--accent);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{display:none}
+section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.03);margin-bottom:12px}
+.klabel{font-size:13px;color:var(--muted)}
+.kpi{font-size:25px;font-weight:800;margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{flex:1;min-width:135px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+textarea{min-height:92px}
+button{cursor:pointer}
+.primary{background:var(--accent);color:white;border:0;border-radius:10px;padding:10px 14px}
+.secondary{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.danger{background:#fee2e2;color:var(--bad);border:1px solid #fecaca;border-radius:10px;padding:7px 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px;font-size:14px;vertical-align:top}
+th{background:var(--soft);color:var(--muted);font-weight:700}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:var(--soft);font-size:12px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:12px;margin-bottom:12px}
+.ok{background:#ecfdf5;border-color:#bbf7d0}
+.progressbar{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.progressbar span{display:block;height:100%;background:var(--accent);width:0%}
+.check label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;margin:8px 0}
+.check input{width:auto}
+.small{font-size:13px;color:var(--muted)}
+.hide{display:none}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)} th,td{font-size:12px;padding:7px}.mobile-hide{display:none}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.field{min-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Financial Reset Command Center</h1>
+  <div class="sub">Private debt tracker • survival budget • hidden money checklist • side-income pipeline</div>
+  <div class="tabs" id="tabs">
+    <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="debts">Debts</button>
+    <button data-tab="survival">Survival</button>
+    <button data-tab="hidden">Hidden Money</button>
+    <button data-tab="income">Income</button>
+    <button data-tab="scripts">Scripts</button>
+    <button data-tab="settings">Settings</button>
+  </div>
+</header>
+
+<main>
+<section id="dashboard" class="active">
+  <div class="notice ok"><b>Core rule:</b> Stabilize cash first. Repay consistently. Track everything. Data stays inside the user’s browser.</div>
+  <div class="grid">
+    <div class="card"><div class="klabel">Total Debt</div><div class="kpi" id="kTotal">$0</div></div>
+    <div class="card"><div class="klabel">Paid</div><div class="kpi" id="kPaid">$0</div></div>
+    <div class="card"><div class="klabel">Remaining</div><div class="kpi" id="kRemain">$0</div></div>
+    <div class="card"><div class="klabel">Next Small Target</div><div class="kpi" id="kSmall">$0</div></div>
+  </div>
+  <div class="card">
+    <h3>Repayment Forecast</h3>
+    <div class="row">
+      <div class="field"><label>Monthly repayment target</label><input type="number" id="monthly" value="500"></div>
+      <button class="primary" onclick="saveMonthly()">Update</button>
+    </div>
+    <p class="small" id="forecast"></p>
+    <div class="progressbar"><span id="paidBar"></span></div>
+  </div>
+  <div class="card">
+    <h3>Today’s Survival Rule</h3>
+    <ol>
+      <li>Do not create unnecessary new debt.</li>
+      <li>Secure food, transport, and phone/data first.</li>
+      <li>Find one small paid task or one recoverable money source.</li>
+      <li>Update your tracker before sleeping.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="debts">
+  <div class="card">
+    <h3>Add Debt</h3>
+    <div class="row">
+      <div class="field"><label>Name</label><input id="dName" placeholder="Name"></div>
+      <div class="field"><label>Currency</label><select id="dCurrency"><option>USD</option><option>MYR</option><option>KHR</option><option>SGD</option></select></div>
+      <div class="field"><label>Original Amount</label><input id="dOriginal" type="number" step="0.01"></div>
+      <div class="field"><label>USD Rate</label><input id="dRate" type="number" step="0.0001" value="1"></div>
+      <div class="field"><label>Paid USD</label><input id="dPaid" type="number" step="0.01" value="0"></div>
+      <div class="field"><label>Priority</label><select id="dPriority"><option>High</option><option>Medium</option><option>Clear early</option><option>Low</option></select></div>
+      <button class="primary" onclick="addDebt()">Add</button>
+    </div>
+    <p class="small">Rate means: Original Amount × Rate = USD value. Example: MYR ÷ 4 means rate = 0.25.</p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button class="secondary" onclick="exportData()">Export Backup</button>
+      <label class="secondary" style="display:inline-block">Import Backup<input type="file" accept="application/json" onchange="importData(event)" style="display:none"></label>
+      <button class="secondary" onclick="downloadCSV()">Download Debt CSV</button>
+    </div>
+  </div>
+  <div style="overflow:auto">
+    <table>
+      <thead><tr><th>Name</th><th>Original</th><th>USD</th><th>Paid</th><th>Balance</th><th>Priority</th><th>Action</th></tr></thead>
+      <tbody id="debtRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="survival">
+  <div class="card">
+    <h3>7-Day Survival Budget</h3>
+    <div class="row">
+      <div class="field"><label>Food</label><input id="sFood" type="number" value="25"></div>
+      <div class="field"><label>Transport</label><input id="sTransport" type="number" value="15"></div>
+      <div class="field"><label>Phone/Data</label><input id="sPhone" type="number" value="5"></div>
+      <div class="field"><label>Emergency</label><input id="sEmergency" type="number" value="10"></div>
+      <button class="primary" onclick="saveSurvival()">Save</button>
+    </div>
+    <h2 id="sTotal">$0 needed</h2>
+    <p class="small">Survival budget should be strict. Non-essential spending stays at zero until income is stable.</p>
+  </div>
+</section>
+
+<section id="hidden">
+  <div class="card check">
+    <h3>Hidden Money Audit</h3>
+    <label><input type="checkbox" data-check="bank"> Open all bank apps and check balance</label>
+    <label><input type="checkbox" data-check="ewallet"> Check e-wallets, PayPal, Wise, Grab, TNG, Boost</label>
+    <label><input type="checkbox" data-check="egumis"> Check official unclaimed money portals</label>
+    <label><input type="checkbox" data-check="tax"> Check tax refund / government refund</label>
+    <label><input type="checkbox" data-check="hr"> Message old HR/payroll for final pay, leave, commission, deposit</label>
+    <label><input type="checkbox" data-check="assets"> List items to sell without hurting work survival</label>
+    <label><input type="checkbox" data-check="contacts"> Offer small document/admin service to 20 contacts</label>
+  </div>
+</section>
+
+<section id="income">
+  <div class="card">
+    <h3>Small Income Pipeline</h3>
+    <div class="row">
+      <div class="field"><label>Source / Client</label><input id="iSource" placeholder="Friend, Upwork, Facebook"></div>
+      <div class="field"><label>Service</label><input id="iService" placeholder="File organizing, translation, Excel"></div>
+      <div class="field"><label>Price USD</label><input id="iPrice" type="number" step="0.01"></div>
+      <div class="field"><label>Status</label><select id="iStatus"><option>Lead</option><option>Contacted</option><option>Negotiating</option><option>Won</option><option>Paid</option><option>Lost</option></select></div>
+      <button class="primary" onclick="addIncome()">Add</button>
+    </div>
+  </div>
+  <div style="overflow:auto">
+    <table>
+      <thead><tr><th>Source</th><th>Service</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="incomeRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="scripts">
+  <div class="card"><h3>Offer Small Service</h3><textarea readonly>Hi, I’m taking simple online admin/document jobs now. I can organize files, rename documents, sort PDFs/photos, arrange Google Drive folders, create Excel lists, translate Chinese-English, write CV, notices, SOP, or business messages. If you or your friends need fast help, I can do it for a small fee.</textarea></div>
+  <div class="card"><h3>Salary Advance Request</h3><textarea readonly>Hi, may I check if the company allows a small salary advance or staff assistance for urgent living expenses? I just need short-term support for food and transport until salary arrangement is stable. Please let me know if there is any proper procedure. Thank you.</textarea></div>
+  <div class="card"><h3>Debt Update</h3><textarea readonly>I’m currently stabilizing my work and living situation. I have not forgotten what I owe you. Once my salary/payment is stable, I will update you with a proper repayment arrangement. I won’t disappear or drag silently.</textarea></div>
+</section>
+
+<section id="settings">
+  <div class="card">
+    <h3>Settings</h3>
+    <p class="small">This app is privacy-first: no login, no server, no cloud database. Data is stored locally inside the browser/device.</p>
+    <button class="danger" onclick="resetAll()">Reset All Data</button>
+  </div>
+  <div class="card">
+    <h3>Install as App</h3>
+    <p>This is the single-file free hosting version. Upload only this <b>index.html</b> file to GitHub Pages, then open the free GitHub Pages link in Safari and choose <b>Add to Home Screen</b>.</p>
+  </div>
+</section>
+</main>
+
+<script>
+const STORE="financial_reset_v1";
+const defaults={debts:[],income:[],monthly:500,survival:{food:25,transport:15,phone:5,emergency:10},checks:{}};
+let state=load();
+
+function load(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(STORE)||"{}"))}catch(e){return {...defaults}}}
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+function money(n){return "$"+(Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")});
+
+function addDebt(){
+  const name=dName.value.trim(), currency=dCurrency.value, original=Number(dOriginal.value), rate=Number(dRate.value||1), paid=Number(dPaid.value||0), priority=dPriority.value;
+  if(!name||!original){alert("Add name and amount.");return}
+  state.debts.push({id:Date.now(),name,currency,original,rate,usd:original*rate,paid,priority});
+  save(); dName.value=""; dOriginal.value=""; dPaid.value=0; render();
+}
+function updatePaid(id,val){let d=state.debts.find(x=>x.id===id); if(d){d.paid=Number(val||0);save();render()}}
+function delDebt(id){state.debts=state.debts.filter(x=>x.id!==id);save();render()}
+function saveMonthly(){state.monthly=Number(monthly.value||0);save();render()}
+function saveSurvival(){state.survival={food:Number(sFood.value||0),transport:Number(sTransport.value||0),phone:Number(sPhone.value||0),emergency:Number(sEmergency.value||0)};save();render()}
+function addIncome(){
+  const source=iSource.value.trim(), service=iService.value.trim(), price=Number(iPrice.value||0), status=iStatus.value;
+  if(!source||!service){alert("Add source and service.");return}
+  state.income.push({id:Date.now(),source,service,price,status});save(); iSource.value=""; iService.value=""; iPrice.value=""; render();
+}
+function delIncome(id){state.income=state.income.filter(x=>x.id!==id);save();render()}
+function resetAll(){if(confirm("Reset all local data?")){localStorage.removeItem(STORE);state=load();render()}}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="financial-reset-backup.json";a.click();
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader(); r.onload=()=>{try{state=Object.assign({},defaults,JSON.parse(r.result));save();render()}catch(err){alert("Invalid backup file")}}; r.readAsText(file);
+}
+function downloadCSV(){
+  const rows=[["Name","Currency","Original","USD","Paid","Balance","Priority"],...state.debts.map(d=>[d.name,d.currency,d.original,d.usd,d.paid,Math.max(d.usd-d.paid,0),d.priority])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="debt-tracker.csv";a.click();
+}
+
+function render(){
+  const total=state.debts.reduce((s,d)=>s+d.usd,0), paid=state.debts.reduce((s,d)=>s+d.paid,0), remain=Math.max(total-paid,0);
+  const small=state.debts.filter(d=>d.priority==="Clear early").reduce((s,d)=>s+Math.max(d.usd-d.paid,0),0);
+  kTotal.textContent=money(total); kPaid.textContent=money(paid); kRemain.textContent=money(remain); kSmall.textContent=money(small);
+  monthly.value=state.monthly; forecast.textContent=state.monthly>0?`At ${money(state.monthly)} per month, estimated clearing time: ${Math.ceil(remain/state.monthly)} months.`:"Set monthly repayment target.";
+  paidBar.style.width= total>0 ? Math.min(100, paid/total*100)+"%" : "0%";
+  debtRows.innerHTML=state.debts.map(d=>`<tr><td><b>${d.name}</b></td><td>${d.currency} ${d.original}</td><td>${money(d.usd)}</td><td><input type="number" value="${d.paid}" step="0.01" onchange="updatePaid(${d.id},this.value)" style="width:90px"></td><td><b>${money(Math.max(d.usd-d.paid,0))}</b></td><td><span class="badge">${d.priority}</span></td><td><button class="danger" onclick="delDebt(${d.id})">Delete</button></td></tr>`).join("");
+  sFood.value=state.survival.food; sTransport.value=state.survival.transport; sPhone.value=state.survival.phone; sEmergency.value=state.survival.emergency;
+  sTotal.textContent=money(state.survival.food+state.survival.transport+state.survival.phone+state.survival.emergency)+" needed for 7 days";
+  incomeRows.innerHTML=state.income.map(x=>`<tr><td><b>${x.source}</b></td><td>${x.service}</td><td>${money(x.price)}</td><td><span class="badge">${x.status}</span></td><td><button class="danger" onclick="delIncome(${x.id})">Delete</button></td></tr>`).join("");
+  document.querySelectorAll("[data-check]").forEach(c=>{c.checked=!!state.checks[c.dataset.check]; c.onchange=()=>{state.checks[c.dataset.check]=c.checked;save()}});
+}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+render();
+</script>
+</body>
+</html>
